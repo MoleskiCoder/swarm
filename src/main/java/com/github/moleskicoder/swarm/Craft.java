@@ -114,6 +114,15 @@ final class Craft implements ICraft {
         this.setVisible(false);
     }
 
+    public void reset() {
+        this.x = this.fieldWidth / 10;
+        this.y = this.fieldHeight / 2;
+        this.dx = 0;
+        this.dy = 0;
+        this.visible = true;
+        this.missiles.clear();
+    }
+
     @Override
     public void keyPressed(final KeyEvent e) {
 

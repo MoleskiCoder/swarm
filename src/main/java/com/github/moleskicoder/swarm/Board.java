@@ -31,6 +31,9 @@ final class Board extends JPanel implements ActionListener {
     private boolean running;
     private int boardWidth;
     private int boardHeight;
+    
+    private final int alienCount;
+    private long gameOverTime;
 
     Board(
             final int tickTime,
@@ -49,6 +52,8 @@ final class Board extends JPanel implements ActionListener {
 
         this.setSize(width, height);
 
+        this.alienCount = alienCount;
+        
         this.alienGenerator = new AlienGenerator(width, height, alienSpeed);
         this.initialiseAliens(alienCount);
 
@@ -89,6 +94,7 @@ final class Board extends JPanel implements ActionListener {
         // Game over if no more aliens
         if (this.aliens.isEmpty()) {
             this.running = false;
+            this.gameOverTime = System.currentTimeMillis();
         }
 
         // the craft is responsible for it's missiles
@@ -127,6 +133,11 @@ final class Board extends JPanel implements ActionListener {
         graphics.drawString(message,
                 (this.boardWidth - metrics.stringWidth(message)) / 2,
                 this.boardHeight / 2);
+        
+        final String restartMessage = "Press SPACE to Start Over";
+        graphics.drawString(restartMessage,
+                (this.boardWidth - metrics.stringWidth(restartMessage)) / 2,
+                this.boardHeight / 2 + 30);
     }
 
     private void drawAliens(final Graphics graphics) {
@@ -193,9 +204,17 @@ final class Board extends JPanel implements ActionListener {
                 this.craft.destroy();
                 alien.destroy();
                 this.running = false;
+                this.gameOverTime = System.currentTimeMillis();
                 break;
             }
         }
+    }
+    
+    private void restartGame() {
+        this.aliens.clear();
+        this.initialiseAliens(this.alienCount);
+        this.craft.reset();
+        this.running = true;
     }
 
     private final class TAdapter extends KeyAdapter {
@@ -212,7 +231,14 @@ final class Board extends JPanel implements ActionListener {
         @Override
         public void keyPressed(final KeyEvent e) {
             super.keyPressed(e);
-            craft.keyPressed(e);
+            if (!running && e.getKeyCode() == KeyEvent.VK_SPACE) {
+                final long timeSinceGameOver = System.currentTimeMillis() - gameOverTime;
+                if (timeSinceGameOver > 200) {
+                    restartGame();
+                }
+            } else {
+                craft.keyPressed(e);
+            }
         }
     }
 }
